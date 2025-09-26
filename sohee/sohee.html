@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko" data-bs-theme="light">
+<head>
+  <meta charset="utf-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>소희의 취미 페이지</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
+
+  <style>
+    section { scroll-margin-top: 80px; }
+
+    .hero {
+      min-height: 40vh;
+      display: grid; place-items: center;
+      background: #000 center/cover no-repeat; /* 랜덤 이미지로 교체됨 */
+      position: relative; color: #f7f7f7; z-index: 0;
+    }
+    .hero::after { content:""; position:absolute; inset:0; background: rgba(0,0,0,.4); }
+    .hero .inner { position: relative; z-index: 1; }
+
+    .avatar{ width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid #fff; }
+    .gallery-img{ aspect-ratio:4/3; object-fit:cover; }
+    .fixed-back{ position:fixed; left:16px; bottom:16px; z-index:1030; }
+  </style>
+</head>
+<body>
+<a href="index.html" class="btn btn-outline-secondary fixed-back">← 메인</a>
+
+<!-- nav bar -->
+<div id="navbar-placeholder"></div>
+
+<script>
+  // navBar.html 불러오기
+  fetch("../mp3/navBar.html")
+  .then(res => res.text())
+  .then(data => {
+    document.getElementById("navbar-placeholder").innerHTML = data;
+
+    const themeToggle = document.getElementById("themeToggle");
+    const docEl = document.documentElement;
+    const THEME_KEY = "onepage-theme";
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) {
+      docEl.setAttribute("data-bs-theme", savedTheme);
+    }
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const cur = docEl.getAttribute("data-bs-theme") || "light";
+        const next = cur === "light" ? "dark" : "light";
+        docEl.setAttribute("data-bs-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+    }
+  });
+
+</script>
+
+<!-- Hero 배경 + 프로필 랜덤 스크립트 -->
+<script>
+  const images = [
+    "image/b6852375.jpg",
+    "image/bba06.jpg",
+    "image/f85bef4c.jpg",
+  ];
+
+  const profile = [
+    "image/p20250921.jpg",
+    "image/p054635533.jpg",
+    "image/p054635534.jpg",
+  ];
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // Hero 배경 랜덤
+    const randomImage = images[Math.floor(Math.random() * images.length)];
+    const hero = document.querySelector(".hero");
+    if (hero) {
+      hero.style.background = `url("${randomImage}") center/cover no-repeat`;
+    }
+
+    // Hero 프로필 랜덤
+    const randomProfile = profile[Math.floor(Math.random() * profile.length)];
+    const avatar = document.querySelector(".hero .avatar");
+    if (avatar) {
+      avatar.src = randomProfile;
+    }
+  });
+</script>
+
+<!-- Hero -->
+<header id="top" class="hero">
+  <div class="inner text-center">
+    <img src="https://picsum.photos/300?random=5" alt="프로필" class="avatar mb-3">
+    <h1 class="fw-bold">Sohee Kim</h1>
+    <p class="lead mb-0">
+      팔굽혀펴기로 근력을, 아쉬탕가로 유연성을, 독서로 상상력을 키우는 개발자<br>
+      그것이 나다
+    </p>
+  </div>
+</header>
+
+<section id="about" class="py-5">
+  <div class="container">
+    <h2 class="h4 fw-bold mb-3">About</h2>
+    <p>
+      일일천리(一日千里)의 마음가짐으로 무공 수련의 길을 걷고 있다. <br>
+      매일 팔굽혀펴기로 내공을 축적하고, 아쉬탕가 심법으로 기혈을 순환시키며,
+      서책을 탐독하여 무학의 깊이를 더해간다. <br>
+      아직은 무명소졸에 불과하나,
+      오직 꾸준한 수련만이 진정한 고수의 길이라 믿는다. <br>
+      한 단계씩 경지를 쌓아 언젠가는 천하제일 협객에 오르리라.
+    </p>
+  </div>
+</section>
+
+<style>
+/* Hero 제목 + 부제 */
+.hero h1,
+.hero p {
+  font-family: 'Song Myung', serif;
+}
+
+/* About 섹션 제목과 본문 */
+#about h2,
+#about p {
+  font-family: 'Song Myung', serif;
+  font-size: 1.5rem;
+}
+</style>
+
+<!-- ===============Gallery ================ -->
+<style>
+.flip-card {
+  perspective: 1000px;
+  height: 300px; /* 카드 높이 고정 */
+}
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+}
+.flip-card:hover .flip-card-inner {
+  transform: rotateY(180deg);
+}
+/* 앞면 */
+.flip-card-front,
+.flip-card-back {
+  background: url("myMemory/mp3/image/frame.jpg") center/cover no-repeat;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 0.5rem; /* rounded-3와 맞춤 */
+}
+.flip-card-back p {
+  color: #B7A891 !important;
+  font-family: 'Song Myung', serif;
+  font-size: 1.5rem;
+  line-height: 1.8;
+}
+.flip-card-front img {
+  border-radius: 0.5rem;
+  object-fit: cover;
+  height: 100%;
+}
+/* 뒷면 */
+.flip-card-back {
+  background: url("myMemory/mp3/image/frame.png") center/cover no-repeat; 
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+</style>
+
+<section id="gallery" class="py-5 bg-body-secondary">
+  <div class="container">
+    <h2 class="h4 fw-bold mb-3">무도삼경(武道三境)</h2>
+    <div class="row g-4">
+
+      <div class="col-sm-6 col-lg-4">
+        <div class="flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <img src="image/KakaoTalkPushUp.jpg" class="w-100 rounded-3 shadow-sm gallery-img" alt="카드1">
+            </div>
+            <div class="flip-card-back d-flex align-items-center justify-content-center rounded-3 shadow-sm">
+              <p class="text-white fw-bold text-center px-3">
+                "땅을 밀어내는 <br> 한 번의 팔굽혀펴기에<br> 강철같은 의지와 내공이 달렸다."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-4">
+        <div class="flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <img src="image/KakaoTalk2.jpg" class="w-100 rounded-3 shadow-sm gallery-img" alt="카드2">
+            </div>
+            <div class="flip-card-back d-flex align-items-center justify-content-center rounded-3 shadow-sm">
+              <p class="text-white fw-bold text-center px-3">
+                "고요한 호흡 속 한 자세에<br> 심신의 균형이 잡히고 <br> 무아의 경지가 열린다."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-4">
+        <div class="flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <img src="image/KakaoTalk3.jpg" class="w-100 rounded-3 shadow-sm gallery-img" alt="카드3">
+            </div>
+            <div class="flip-card-back d-flex align-items-center justify-content-center rounded-3 shadow-sm">
+              <p class="text-white fw-bold text-center px-3">
+                "책장을 넘기는 손끝마다<br> 천하의 지혜가 흘러들고 <br> 무림의 진리가 깃든다."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =================== Slash Target Zone =================== -->
+<style>
+/* 수련장 */
+#slash-zone {
+  background: #111;
+  border-top: 4px solid #B7A891;
+  border-bottom: 4px solid #B7A891;
+  position: relative;
+  overflow: hidden;
+}
+
+#slash-zone img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 타겟 이미지 */
+.target-img {
+  position: relative;
+  display: inline-block;
+}
+.target-img img {
+  border: 3px solid #B7A891;
+  border-radius: 0.5rem;
+  transition: transform 0.3s;
+}
+
+/* 이미지 사라지는 애니메이션 */
+.broken {
+  animation: vanish 1s forwards;
+}
+@keyframes vanish {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+}
+
+/* 번개 잔상 */
+.katana-flame {
+  position: absolute;
+  width: 80px;
+  height: 8px;
+  background: linear-gradient(90deg, rgba(255,255,150,1), rgba(255,255,255,0));
+  filter: drop-shadow(0 0 10px rgba(255,255,120,0.9));
+  border-radius: 50% 0 0 50%;
+  pointer-events: none;
+  transform: rotate(-20deg);
+  animation: katanaFlame 0.6s ease-out forwards;
+  z-index: 9999;
+}
+@keyframes katanaFlame {
+  0%   { opacity: 1; transform: scaleX(0.5) rotate(-20deg); }
+  100% { opacity: 0; transform: scaleX(2) rotate(-20deg); }
+}
+
+/* === 칼 커서 === */
+body { cursor: none; }
+#katana-cursor {
+  position: fixed;
+  width: 64px;
+  height: 64px;
+  background: url("image/sword.png") no-repeat center/contain;
+  pointer-events: none;
+  z-index: 99999;
+  transform-origin: bottom center;
+  animation: wobble 0.6s infinite ease-in-out;
+}
+@keyframes wobble {
+  0%   { transform: rotate(-8deg); }
+  50%  { transform: rotate(8deg); }
+  100% { transform: rotate(-8deg); }
+}
+</style>
+
+<section id="slash-zone" class="py-5 text-center">
+  <div class="container">
+    <h2 class="h4 fw-bold text-light mb-4">⚔️ 현대 무협인의 생존 수련법</h2>
+    <div class="d-flex flex-wrap justify-content-center gap-4">
+      <div class="target-img">
+        <img src="image/mountain1.jpg" width="200" alt="타겟1" draggable="false">
+      </div>
+      <div class="target-img">
+        <img src="image/mountain2.jpg" width="200" alt="타겟2" draggable="false">
+      </div>
+      <div class="target-img">
+        <img src="image/mountain3.jpg" width="200" alt="타겟3" draggable="false">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 칼 커서 요소 -->
+<div id="katana-cursor"></div>
+
+<script>
+const zone = document.getElementById("slash-zone");
+
+// 드래그 & 선택 방지
+zone.addEventListener("dragstart", (e) => e.preventDefault());
+zone.addEventListener("selectstart", (e) => e.preventDefault());
+
+// 타겟 이미지 초기화
+const targets = document.querySelectorAll(".target-img");
+targets.forEach(target => target.dataset.hitCount = 0);
+
+// 마우스 움직일 때 불꽃 생성
+zone.addEventListener("mousemove", (e) => {
+  const flame = document.createElement("div");
+  flame.className = "katana-flame";
+
+  const rect = zone.getBoundingClientRect();
+  flame.style.left = (e.clientX - rect.left) + "px";
+  flame.style.top  = (e.clientY - rect.top)  + "px";
+
+  zone.appendChild(flame);
+  setTimeout(() => flame.remove(), 600);
+});
+
+// 마우스 클릭 → 타겟 판정
+zone.addEventListener("mousedown", (e) => {
+  targets.forEach(target => {
+    const rect = target.getBoundingClientRect();
+    if (
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom
+    ) {
+      let hitCount = parseInt(target.dataset.hitCount) + 1;
+      target.dataset.hitCount = hitCount;
+
+      if (hitCount >= 3) {
+        target.classList.add("broken");
+        setTimeout(() => target.remove(), 1000);
+      }
+    }
+  });
+});
+
+// === 칼 커서 마우스 따라다니게 ===
+const katana = document.getElementById("katana-cursor");
+document.addEventListener("mousemove", (e) => {
+  const offsetX = 32; // 가로 중앙
+  const offsetY = 0;  // 칼의 맨 위가 포인터 위치
+  katana.style.left = (e.clientX - offsetX) + "px";
+  katana.style.top  = (e.clientY - offsetY) + "px";
+});
+</script>
+
+<!-- 상세한 취미 소개 섹션 -->
+<section id="detailed-hobbies" class="py-5">
+  <div class="container">
+    <h2 class="h4 fw-bold mb-5 text-center" style="font-family: 'Song Myung', serif;">무공수련의 삼대비법</h2>
+    
+    <!-- 팔굽혀펴기 -->
+    <div class="row mb-5 align-items-center">
+      <div class="col-md-6 order-md-1">
+        <div class="hobby-card p-4 rounded-4 shadow-sm bg-body-tertiary">
+          <div class="d-flex align-items-center mb-3">
+            <div class="hobby-icon me-3 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              💪
+            </div>
+            <h3 class="h5 fw-bold mb-0" style="font-family: 'Song Myung', serif;">철신무공(鐵身武功) - 팔굽혀펴기</h3>
+          </div>
+          <p class="mb-3" style="font-family: 'Song Myung', serif; line-height: 1.8;">
+            매일 새벽, 고요한 수련실에서 시작되는 내공 축적의 시간. <br>
+            한 번 한 번의 팔굽혀펴기마다 온몸의 기혈이 순환하며 강철같은 의지가 단련된다. <br>
+            100개, 200개... 숫자가 늘어날 때마다 어제의 나를 넘어서는 성취감을 느낀다.
+          </p>
+          <div class="progress mb-2" style="height: 8px;">
+            <div class="progress-bar bg-primary" style="width: 85%"></div>
+          </div>
+          <small class="text-muted">현재 레벨: 마존 (일일 200개 달성) <br>
+          목표 레벨 : 천마 (일일 300개 달성)</small>
+        </div>
+      </div>
+      <div class="col-md-6 order-md-2">
+        <img src="image/pushup2.png" class="img-fluid rounded-4 shadow" alt="팔굽혀펴기">
+      </div>
+    </div>
+
+    <!-- 아쉬탕가 요가 -->
+    <div class="row mb-5 align-items-center">
+      <div class="col-md-6 order-md-2">
+        <div class="hobby-card p-4 rounded-4 shadow-sm bg-body-tertiary">
+          <div class="d-flex align-items-center mb-3">
+            <div class="hobby-icon me-3 bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              🧘‍♀️
+            </div>
+            <h3 class="h5 fw-bold mb-0" style="font-family: 'Song Myung', serif;">심법수련(心法修練) - 아쉬탕가</h3>
+          </div>
+          <p class="mb-3" style="font-family: 'Song Myung', serif; line-height: 1.8;">
+            떨리는 몸의 균형을 잡으려 집중할 때 찾아오는 내면의 고요함. <br>
+            각각의 아사나마다 마음과 몸이 하나가 되어가는 신비로운 경험을 한다. <br>
+            땀방울이 흐를 때마다 탁해진 기운이 맑아지고 새로운 에너지가 충전된다.
+          </p>
+          <div class="d-flex gap-2 mb-2">
+            <span class="badge bg-success-subtle text-success">유연성 ⬆️</span>
+            <span class="badge bg-info-subtle text-info">균형감각 ⬆️</span>
+            <span class="badge bg-warning-subtle text-warning">집중력 ⬆️</span>
+          </div>
+          <small class="text-muted">수련 기간: 6개월차 | 좋아하는 시퀀스: 수리야 나마스카라</small>
+        </div>
+      </div>
+      <div class="col-md-6 order-md-1">
+        <img src="image/yoga_lee.jpg" class="img-fluid rounded-4 shadow" alt="아쉬탕가 요가">
+      </div>
+    </div>
+
+    <!-- 독서 -->
+    <div class="row mb-5 align-items-center">
+      <div class="col-md-6 order-md-1">
+        <div class="hobby-card p-4 rounded-4 shadow-sm bg-body-tertiary">
+          <div class="d-flex align-items-center mb-3">
+            <div class="hobby-icon me-3 bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              📚
+            </div>
+            <h3 class="h5 fw-bold mb-0" style="font-family: 'Song Myung', serif;">무학탐구(武學探究) - 독서</h3>
+          </div>
+          <p class="mb-3" style="font-family: 'Song Myung', serif; line-height: 1.8;">
+            밤이 깊어가면 등불 아래 펼쳐지는 지혜의 바다.  <br>
+            최근엔 무협소설에 푹 빠져 주인공과 함께 강호를 누비며 무림의 진리를 탐구한다.  <br>
+            한 페이지 한 페이지 넘길 때마다 새로운 세계가 열리고 상상의 나래가 펼쳐진다.
+          </p>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="text-center p-2 bg-primary-subtle rounded">
+                <div class="fw-bold text-primary">📖 월 독서량</div>
+                <div class="h6 mb-0">4-5권</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center p-2 bg-danger-subtle text-danger">
+                <div class="fw-bold text-warning">⭐ 최애 장르</div>
+                <div class="h6 mb-0">무협소설</div>
+              </div>
+            </div>
+          </div>
+          <small class="text-muted">최근 읽은 책: <br>
+            "광마회귀 - 유진성"<br>
+            "달리기를 말할 때 내가 하고 싶은 이야기 - 무라카미 하루키",<br> 
+            "스프링 - 온다 리쿠"
+"</small>
+        </div>
+      </div>
+      <div class="col-md-6 order-md-2">
+        <img src="image/gangmaBook.jpg" class="img-fluid rounded-4 shadow" alt="독서">
+      </div>
+    </div>
+
+    <!-- 수련 철학 -->
+    <div class="text-center mt-5 p-4 bg-dark text-white rounded-4">
+      <h3 class="h5 fw-bold mb-3" style="font-family: 'Song Myung', serif;">수련자의 철학</h3>
+      <blockquote class="blockquote" style="font-family: 'Song Myung', serif; font-size: 1.2rem;">
+        "하루를 쌓고 또 쌓아 한 달이 되고, 한 달을 쌓고 또 쌓아 일 년이 된다.<br>
+        작은 수련이 모여 큰 무공이 되고, 오늘의 노력이 내일의 실력이 된다."
+      </blockquote>
+      <footer class="blockquote-footer text-light mt-4">
+        Hidden Master, <cite title="Source Title">Sohee Kim</cite>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<style>
+.hobby-card {
+  transition: transform 0.3s ease;
+  border-left: 4px solid transparent;
+}
+
+.hobby-card:hover {
+  transform: translateY(-5px);
+  border-left-color: #ffffff;
+}
+
+.hobby-icon {
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.hobby-card:hover .hobby-icon {
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .row .col-md-6 {
+    margin-bottom: 2rem;
+  }
+}
+</style>
+
+<footer class="py-4 bg-body-tertiary text-center small text-body-secondary">
+  © <span id="year"></span> 나의 추억 페이지
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // 연도 표기
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
